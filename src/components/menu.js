@@ -24,6 +24,10 @@ content.innerHTML = `
             <button id="btn-credits" class="rpg-btn">CREDITS</button>
         </div>
 
+            <footer class="menu-footer">
+      <p>© 2026 Nick Quinn • Touhou Project © Team Shanghai Alice / ZUN</p>
+    </footer>
+
         <div id="modal-container"></div>`
 
 // First tap anywhere unlocks audio on mobile browsers

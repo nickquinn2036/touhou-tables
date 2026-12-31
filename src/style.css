@@ -708,3 +708,17 @@ img, .sprite-sheet {
   .dodge-up   { transform: translateY(-24px); }
   .dodge-down { transform: translateY(24px); }
 }
+
+.menu-footer {
+  position: fixed;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: clamp(0.6rem, 1.8vw, 0.75rem);
+  color: rgba(255, 248, 231, 0.72);
+  text-shadow: 1px 1px 0 #1a0508;
+  padding: 0 12px;
+  pointer-events: none;
+  z-index: 15;
+}
