@@ -28,7 +28,7 @@ export function playSFX(name) {
 
   // Clone node so rapid clicks/shots don't cut off previous sounds
   const sound = sfxBank[name].cloneNode();
-  sound.volume = 0.4;
+  sound.volume = name === 'shoot' ? 0.15 : 0.4;
   sound.play().catch(() => {});
 }
 
