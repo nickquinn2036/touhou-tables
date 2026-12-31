@@ -290,8 +290,15 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
         banner.textContent = `¡Correcto! ¡${hero.name} dispara!`;
         await fireDanmaku({ fromHero: true, dodged: false });
 
-        const dmg = Math.ceil(foeHP / (queue.length + 1));
-        foeHP = Math.max(0, foeHP - dmg);
+        let dmg;
+        if (queue.length === 0) {
+          dmg = foeHP;
+          foeHP = 0;
+        } else {
+          const rawDmg = 220 + Math.floor(Math.random() * 61);
+          dmg = Math.min(rawDmg, Math.max(1, foeHP - 1));
+          foeHP = Math.max(1, foeHP - dmg);
+        }
         updateHPBars();
 
         foeSlot.classList.add('damage-flicker');

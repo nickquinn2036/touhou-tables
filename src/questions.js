@@ -57,5 +57,5 @@ export function calculatePlayerDamage(correctCount) {
 }
 
 export function calculateEnemyDamage(errorCount) {
-  return 30 + errorCount * 15;
+  return 90 + errorCount * 22 + randomInt(-15, 15);
 }
