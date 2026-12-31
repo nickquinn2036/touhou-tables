@@ -20,6 +20,44 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
   let errorCount = 0;
   let isPaused = false;
   let isBusy = false;
+  let isDestroyed = false;
+
+  // Track active timers so Quit/Retry never leaves dangling callbacks
+  const activeTimers = new Set();
+
+  function cleanupBattle() {
+    isDestroyed = true;
+    activeTimers.forEach((id) => clearTimeout(id));
+    activeTimers.clear();
+  }
+
+  // Waits `ms`, cancels cleanly if battle ends, and waits if paused
+  function safeWait(ms) {
+    return new Promise((resolve) => {
+      const id = setTimeout(() => {
+        activeTimers.delete(id);
+        if (isDestroyed) return;
+
+        if (!isPaused) {
+          resolve();
+          return;
+        }
+
+        const poll = setInterval(() => {
+          if (isDestroyed) {
+            clearInterval(poll);
+            return;
+          }
+          if (!isPaused) {
+            clearInterval(poll);
+            resolve();
+          }
+        }, 100);
+      }, ms);
+
+      activeTimers.add(id);
+    });
+  }
 
   content.innerHTML = `
     <div class="battle-screen">
@@ -80,10 +118,17 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
   const foeSlot = document.getElementById('sprite-foe');
 
   function setFighterPose(slot, char, poseClass) {
-    if (char.isCustom) {
-      slot.innerHTML = `<img src="${char.sprite}" class="custom-sprite-img battle-scale" alt="" />`;
+    if (char.isCustom && char.sprite?.startsWith('data:image/png;base64,')) {
+      const img = document.createElement('img');
+      img.src = char.sprite;
+      img.className = 'custom-sprite-img battle-scale';
+      img.alt = '';
+      slot.replaceChildren(img);
     } else {
-      slot.innerHTML = `<div class="sprite-sheet ${poseClass} battle-scale" style="background-image: url('${char.sprite}')"></div>`;
+      const spriteDiv = document.createElement('div');
+      spriteDiv.className = `sprite-sheet ${poseClass} battle-scale`;
+      spriteDiv.style.backgroundImage = `url('${char.sprite}')`;
+      slot.replaceChildren(spriteDiv);
     }
   }
 
@@ -116,41 +161,35 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
     alertHero.classList.remove('active');
     alertFoe.classList.remove('active');
 
-    // Force browser reflow so the 5s animation restarts cleanly
     void arena.offsetWidth;
     if (who === 'hero') alertHero.classList.add('active');
     else alertFoe.classList.add('active');
   }
 
   // Launches danmaku across the arena and resolves when it arrives
-  function fireDanmaku({ fromHero, dodged }) {
-    return new Promise((resolve) => {
-      playSFX('shoot');
-      const shooter = fromHero ? hero : foe;
-      const pos = shooter.bullet || { x: -768, y: -160 };
+  async function fireDanmaku({ fromHero, dodged }) {
+    playSFX('shoot');
+    const shooter = fromHero ? hero : foe;
+    const pos = shooter.bullet || { x: -768, y: -160 };
 
-      const orb = document.createElement('div');
-      orb.className = 'danmaku-orb';
-      orb.style.backgroundImage = `url('${ASSETS.danmaku.hero}')`;
-      orb.style.backgroundPosition = `${pos.x}px ${pos.y}px`;
-      orb.style.left = fromHero ? '22%' : '74%';
-      arena.appendChild(orb);
+    const orb = document.createElement('div');
+    orb.className = 'danmaku-orb';
+    orb.style.backgroundImage = `url('${ASSETS.danmaku.hero}')`;
+    orb.style.backgroundPosition = `${pos.x}px ${pos.y}px`;
+    orb.style.left = fromHero ? '22%' : '74%';
+    arena.appendChild(orb);
 
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          orb.style.left = fromHero ? '74%' : (dodged ? '-10%' : '22%');
-        });
-      });
+    void orb.offsetWidth;
+    orb.style.left = fromHero ? '74%' : dodged ? '-10%' : '22%';
 
-      setTimeout(() => {
-        orb.remove();
-        resolve();
-      }, 680);
-    });
+    await safeWait(680);
+    orb.remove();
   }
 
   // --- PHASE 1: RPS CLASH ---
   function startRPSPhase() {
+    if (isDestroyed) return;
+
     if (queue.length === 0 || foeHP <= 0) {
       endBattle(true);
       return;
@@ -187,14 +226,13 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
     });
   }
 
-  function resolveRPS(heroPick) {
+  async function resolveRPS(heroPick) {
     isBusy = true;
     playSFX('click');
 
     const keys = ['piedra', 'papel', 'tijera'];
     const foePick = keys[Math.floor(Math.random() * keys.length)];
 
-    // Hero wins on standard RPS wins OR ties so turns stay fast
     const heroWins =
       heroPick === foePick ||
       (heroPick === 'piedra' && foePick === 'tijera') ||
@@ -204,13 +242,13 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
     const attacker = heroWins ? 'hero' : 'foe';
     banner.textContent = `${hero.name}: ${heroPick.toUpperCase()} vs ${foe.name}: ${foePick.toUpperCase()}`;
 
-    setTimeout(() => {
-      startMathTurn(attacker);
-    }, 900);
+    await safeWait(900);
+    startMathTurn(attacker);
   }
 
   // --- PHASE 2: MULTIPLICATION QUESTION ---
   function startMathTurn(attacker) {
+    if (isDestroyed) return;
     isBusy = false;
     const currentQ = queue[0];
 
@@ -246,7 +284,6 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
     const isCorrect = picked === question.correct;
 
     if (isCorrect) {
-      // Mastered! Remove from queue
       queue.shift();
       correctCount += 1;
 
@@ -260,9 +297,8 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
 
         foeSlot.classList.add('damage-flicker');
         banner.textContent = `¡Impacto! -${dmg} HP a ${foe.name}`;
-        setTimeout(() => foeSlot.classList.remove('damage-flicker'), 500);
+        safeWait(500).then(() => foeSlot.classList.remove('damage-flicker'));
       } else {
-        // Dodges randomly up or down!
         playSFX('dodge');
         const heroWrap = document.getElementById('hero-wrap');
         const dodgeClass = Math.random() < 0.5 ? 'dodge-up' : 'dodge-down';
@@ -273,7 +309,6 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
         heroWrap.classList.remove(dodgeClass);
       }
     } else {
-      // Missed! Push failed question to back of queue so it repeats later
       const missed = queue.shift();
       queue.push(missed);
       errorCount += 1;
@@ -281,35 +316,36 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
       const dmg = calculateEnemyDamage(errorCount);
       banner.textContent = `¡Ups! ${question.a} × ${question.b} = ${question.correct}`;
 
-      if (attacker === 'foe') {
-      } else {
-        playSFX('shoot');
-      }
+      await fireDanmaku({ fromHero: false, dodged: false });
 
       heroHP = Math.max(0, heroHP - dmg);
       updateHPBars();
 
       heroSlot.classList.add('damage-flicker');
-      setTimeout(() => heroSlot.classList.remove('damage-flicker'), 500);
+      safeWait(500).then(() => heroSlot.classList.remove('damage-flicker'));
     }
 
-    setTimeout(() => {
-      startRPSPhase();
-    }, 1300);
+    await safeWait(1300);
+    startRPSPhase();
   }
 
   // --- PHASE 3: VICTORY / DEFEAT ---
   function endBattle(playerWon) {
+    if (isDestroyed) return;
     bg.className = 'bg-neutral';
     document.getElementById('alert-hero').classList.remove('active');
     document.getElementById('alert-foe').classList.remove('active');
 
     if (playerWon) {
+      foeHP = 0;
+      updateHPBars();
       playSFX('bossDefeated');
       setFighterPose(foeSlot, foe, 'pose-defeat');
       markTableBeaten(tableMode);
       banner.textContent = `¡VICTORIA! ¡${hero.name} dominó la tabla! ★`;
     } else {
+      heroHP = 0;
+      updateHPBars();
       playSFX('playerDefeated');
       setFighterPose(heroSlot, hero, 'pose-defeat');
       banner.textContent = `¡${hero.name} cayó! ¡Inténtalo de nuevo!`;
@@ -324,11 +360,13 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
 
     document.getElementById('btn-battle-retry').addEventListener('click', () => {
       playSFX('click');
+      cleanupBattle();
       renderBattleScreen({ hero, foe, tableMode, onExitToMenu });
     });
 
     document.getElementById('btn-battle-menu').addEventListener('click', () => {
       playSFX('click');
+      cleanupBattle();
       onExitToMenu();
     });
   }
@@ -347,8 +385,10 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
       <div class="modal-backdrop">
         <div class="rpg-box modal-panel">
           <h2 class="modal-title">PAUSED</h2>
-          <button id="btn-resume" class="rpg-btn">RESUME</button>
-          <button id="btn-quit-battle" class="rpg-btn danger-btn">QUIT TO MENU</button>
+          <div class="modal-footer">
+            <button id="btn-quit-battle" class="rpg-btn danger-btn">QUIT TO MENU</button>
+            <button id="btn-resume" class="rpg-btn">RESUME</button>
+          </div>
         </div>
       </div>
     `;
@@ -363,6 +403,7 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
 
     document.getElementById('btn-quit-battle').addEventListener('click', () => {
       playSFX('click');
+      cleanupBattle();
       startBGM();
       onExitToMenu();
     });

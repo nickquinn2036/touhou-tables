@@ -1,59 +1,61 @@
-import { ASSETS } from './data.js'
-import { loadSave } from './storage.js'
+import { ASSETS } from './data.js';
+import { loadSave } from './storage.js';
 
-// looping BGM
+// Looping BGM
+const bgm = new Audio(ASSETS.sounds.bgm);
+bgm.loop = true;
+bgm.volume = 0.55;
 
-const bgm = new Audio(ASSETS.sounds.bgm)
-bgm.loop = true
-bgm.volume = 0.55
+let bgmPausedManually = false;
 
 const sfxBank = {
-    shoot: new Audio(ASSETS.sounds.shoot),
-    dodge: new Audio(ASSETS.sounds.dodge),
-    click: new Audio(ASSETS.sounds.click),
-    pause: new Audio(ASSETS.sounds.pause),
-    bossDefeated: new Audio(ASSETS.sounds.bossDefeated),
-    playerDefeated: new Audio(ASSETS.sounds.playerDefeated),
-}
+  shoot: new Audio(ASSETS.sounds.shoot),
+  dodge: new Audio(ASSETS.sounds.dodge),
+  click: new Audio(ASSETS.sounds.click),
+  pause: new Audio(ASSETS.sounds.pause),
+  bossDefeated: new Audio(ASSETS.sounds.bossDefeated),
+  playerDefeated: new Audio(ASSETS.sounds.playerDefeated),
+};
 
 Object.values(sfxBank).forEach((sound) => {
-    sound.volume = 0.40
-})
+  sound.volume = 0.4;
+});
 
 export function playSFX(name) {
-    const { sfx } = loadSave()
-    if (!sfx || !sfxBank[name]) return
+  const { sfx } = loadSave();
+  if (!sfx || !sfxBank[name]) return;
 
-    const sound = sfxBank[name]
-    sound.currentTime = 0
-    sound.play().catch(() => {})
+  // Clone node so rapid clicks/shots don't cut off previous sounds
+  const sound = sfxBank[name].cloneNode();
+  sound.volume = 0.4;
+  sound.play().catch(() => {});
 }
 
 export function startBGM() {
-    const { bgm: bgmEnabled } = loadSave()
-    if (!bgmEnabled) {
-        bgm.pause()
-        return
-    }
-    bgm.play().catch(() => {})
+  bgmPausedManually = false;
+  const { bgm: bgmEnabled } = loadSave();
+  if (!bgmEnabled) {
+    bgm.pause();
+    return;
+  }
+  bgm.play().catch(() => {});
 }
 
-export function pauseBGM(){
-    bgm.pause()
+export function pauseBGM() {
+  bgmPausedManually = true;
+  bgm.pause();
 }
 
-// Auto-pause music when focus is lost
-
+// Auto-pause music when tab loses focus (and only resume if not manually paused)
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-        bgm.pause()
-    } else {
-        startBGM()
-    }
-})
+  if (document.hidden) {
+    bgm.pause();
+  } else if (!bgmPausedManually) {
+    startBGM();
+  }
+});
 
-// Attempt to fix mobile compatibility
-
+// Mobile browser audio unlock
 let audioUnlocked = false;
 
 export function unlockAudio() {
@@ -61,7 +63,8 @@ export function unlockAudio() {
     audioUnlocked = true;
     Object.values(sfxBank).forEach((sound) => {
       sound.muted = true;
-      sound.play()
+      sound
+        .play()
         .then(() => {
           sound.pause();
           sound.currentTime = 0;
@@ -72,5 +75,7 @@ export function unlockAudio() {
         });
     });
   }
-  startBGM();
+  if (!bgmPausedManually) {
+    startBGM();
+  }
 }

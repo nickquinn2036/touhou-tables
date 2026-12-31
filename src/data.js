@@ -1,26 +1,22 @@
-import { loadSave } from "./storage";
+import { loadSave } from './storage.js';
 
 // Char Sprite Sheets
-
-import rmuSprite from './assets/sprites/char/rmu.png'
-import mksSprite from './assets/sprites/char/mks.png'
-import rmySprite from './assets/sprites/char/rmy.png'
-import dysSprite from './assets/sprites/char/dys.png'
-import crnSprite from './assets/sprites/char/crn.png'
-import hmlSprite from './assets/sprites/char/hml.png'
-import kkmSprite from './assets/sprites/char/kkm.png'
-import pklSprite from './assets/sprites/char/pkl.png'
-import sizySprite from './assets/sprites/char/sizy.png'
-import rmlsSprite from './assets/sprites/char/rmls.png'
-import flndrSprite from './assets/sprites/char/flndr.png'
+import rmuSprite from './assets/sprites/char/rmu.png';
+import mksSprite from './assets/sprites/char/mks.png';
+import rmySprite from './assets/sprites/char/rmy.png';
+import dysSprite from './assets/sprites/char/dys.png';
+import crnSprite from './assets/sprites/char/crn.png';
+import hmlSprite from './assets/sprites/char/hml.png';
+import kkmSprite from './assets/sprites/char/kkm.png';
+import pklSprite from './assets/sprites/char/pkl.png';
+import sizySprite from './assets/sprites/char/sizy.png';
+import rmlsSprite from './assets/sprites/char/rmls.png';
+import flndrSprite from './assets/sprites/char/flndr.png';
 
 // Danmaku
-
-import shot01 from './assets/sprites/danmaku/Shot_01.png'
-import shot02 from './assets/sprites/danmaku/Shot_02.png'
+import shot01 from './assets/sprites/danmaku/Shot_01.png';
 
 // Sounds
-
 import bgmSound from './assets/sounds/bgm.mp3';
 import shootSound from './assets/sounds/shoot.mp3';
 import dodgeSound from './assets/sounds/dodge.mp3';
@@ -29,34 +25,21 @@ import pauseSound from './assets/sounds/pauseSfx.mp3';
 import bossDefeatedSound from './assets/sounds/bossDefeated.mp3';
 import playerDefeatedSound from './assets/sounds/playerDefeated.mp3';
 
-// Shiroze Parallax Layers
-
-import bgLayer1 from './assets/backgrounds/Parallax Layers_640x360/Starry_night_Layer_1.png';
-import bgLayer3 from './assets/backgrounds/Parallax Layers_640x360/Starry_night_Layer_3.png';
-import bgLayer6 from './assets/backgrounds/Parallax Layers_640x360/Starry_night_Layer_6.png';
-import bgLayer8 from './assets/backgrounds/Parallax Layers_640x360/Starry_night_Layer_8.png';
-
 export const ASSETS = {
-    danmaku: {
-        hero: shot01,
-        foe: shot02,
-    },
-    sounds: {
-        bgm: bgmSound,
-        shoot: shootSound,
-        dodge: dodgeSound,
-        click: clickSound,
-        pause: pauseSound,
-        bossDefeated: bossDefeatedSound,
-        playerDefeated: playerDefeatedSound,
+  danmaku: {
+    hero: shot01,
+    foe: shot01,
   },
-    backgrounds: {
-        sky: bgLayer1,
-        stars: bgLayer3,
-        hills: bgLayer6,
-        ground: bgLayer8,
+  sounds: {
+    bgm: bgmSound,
+    shoot: shootSound,
+    dodge: dodgeSound,
+    click: clickSound,
+    pause: pauseSound,
+    bossDefeated: bossDefeatedSound,
+    playerDefeated: playerDefeatedSound,
   },
-}
+};
 
 export const BASE_CHARACTERS = [
   {

@@ -1,19 +1,17 @@
 import {
-    loadSave,
-    updateSave,
-    clearCustomHero,
-    resetAllSave,
-    resizeImageFile,
-} from '../storage.js'
-import { getRoster } from '../data.js'
+  loadSave,
+  updateSave,
+  clearCustomHero,
+  resetAllSave,
+  resizeImageFile,
+} from '../storage.js';
+import { BASE_CHARACTERS } from '../data.js';
 import { playSFX, startBGM, unlockAudio } from '../audio.js';
 
-
 export function renderMenu(onStartNewGame) {
-    const content = document.getElementById('content')
-    const bg = document.getElementById('bg-container')
-    bg.className = 'bg-menu'
-
+  const content = document.getElementById('content');
+  const bg = document.getElementById('bg-container');
+  bg.className = 'bg-menu';
 
 content.innerHTML = `
         <div class="rpg-box title-banner">
@@ -30,30 +28,28 @@ content.innerHTML = `
 
 // First tap anywhere unlocks audio on mobile browsers
 
-document.getElementById('btn-new-game').addEventListener('click', () => {
-  unlockAudio();
-  playSFX('click');
-  onStartNewGame();
-});
+  document.getElementById('btn-new-game').addEventListener('click', () => {
+    unlockAudio();
+    playSFX('click');
+    onStartNewGame();
+  });
 
-document.getElementById('btn-options').addEventListener('click', () => {
-  unlockAudio();
-  playSFX('click');
-  openOptionsModal();
-});
+  document.getElementById('btn-options').addEventListener('click', () => {
+    unlockAudio();
+    playSFX('click');
+    openOptionsModal();
+  });
 
-document.getElementById('btn-credits').addEventListener('click', () => {
-  unlockAudio();
-  playSFX('click');
-  openCreditsModal();
-});
+  document.getElementById('btn-credits').addEventListener('click', () => {
+    unlockAudio();
+    playSFX('click');
+    openCreditsModal();
+  });
 }
 
 function openOptionsModal() {
   const modal = document.getElementById('modal-container');
   const save = loadSave();
-  const roster = getRoster();
-  const activeHero = roster.find((c) => c.id === save.heroSpriteId) || roster[0];
 
   modal.innerHTML = `
     <div class="modal-backdrop">
@@ -103,18 +99,26 @@ function openOptionsModal() {
   `;
 
   // Helper to paint either the uploaded custom PNG or the default Reimu sprite sheet
-  function refreshPreview() {
+   function refreshPreview() {
     const current = loadSave();
     const slot = document.getElementById('hero-preview-slot');
-    if (current.heroCustomImage) {
-      slot.innerHTML = `<img src="${current.heroCustomImage}" class="custom-sprite-img" alt="Hero" />`;
+
+    if (current.heroCustomImage?.startsWith('data:image/png;base64,')) {
+      const img = document.createElement('img');
+      img.src = current.heroCustomImage;
+      img.className = 'custom-sprite-img';
+      img.alt = 'Hero';
+      slot.replaceChildren(img);
     } else {
-      slot.innerHTML = `<div class="sprite-sheet pose-hero-idle" style="background-image: url('${activeHero.sprite}')"></div>`;
+      const spriteDiv = document.createElement('div');
+      spriteDiv.className = 'sprite-sheet pose-hero-idle';
+      spriteDiv.style.backgroundImage = `url('${BASE_CHARACTERS[0].sprite}')`;
+      slot.replaceChildren(spriteDiv);
     }
   }
-  refreshPreview();
-document.getElementById('hero-name-input').value = save.customHeroName || 'Reimu Hakurei';
 
+  refreshPreview();
+  document.getElementById('hero-name-input').value = save.customHeroName || '';
 
   // BGM Toggle
   document.getElementById('toggle-bgm').addEventListener('click', (e) => {
@@ -131,10 +135,10 @@ document.getElementById('hero-name-input').value = save.customHeroName || 'Reimu
     if (updated.sfx) playSFX('click');
   });
 
-  // Save Custom Name as she types
- document.getElementById('hero-name-input').addEventListener('input', (e) => {
-  updateSave({ customHeroName: e.target.value.trim() });
-});
+  // Save Custom Name as user types
+  document.getElementById('hero-name-input').addEventListener('input', (e) => {
+    updateSave({ customHeroName: e.target.value.trim() });
+  });
 
   // Handle PNG Upload & Resize
   document.getElementById('png-file-input').addEventListener('change', async (e) => {
@@ -142,11 +146,15 @@ document.getElementById('hero-name-input').value = save.customHeroName || 'Reimu
     if (!file) return;
     try {
       const base64 = await resizeImageFile(file);
-      const currentName = document.getElementById('hero-name-input').value.trim() || file.name.replace(/\.png$/i, '');
-    updateSave({
-    heroCustomImage: base64,
-    customHeroName: currentName,
-}); 
+      const currentName =
+        document.getElementById('hero-name-input').value.trim() ||
+        file.name.replace(/\.png$/i, '').slice(0, 16);
+
+      updateSave({
+        heroCustomImage: base64,
+        customHeroName: currentName,
+        heroSpriteId: 'custom',
+      });
       document.getElementById('hero-name-input').value = currentName;
       playSFX('click');
       refreshPreview();
@@ -155,13 +163,13 @@ document.getElementById('hero-name-input').value = save.customHeroName || 'Reimu
     }
   });
 
-  // Clear Custom Hero back to default Reimu
-document.getElementById('btn-clear-hero').addEventListener('click', () => {
-  clearCustomHero();
-  document.getElementById('hero-name-input').value = 'Reimu Hakurei';
-  playSFX('click');
-  refreshPreview();
-});
+  // Clear Custom Hero
+  document.getElementById('btn-clear-hero').addEventListener('click', () => {
+    clearCustomHero();
+    document.getElementById('hero-name-input').value = '';
+    playSFX('click');
+    refreshPreview();
+  });
 
   // Wipe all save data
   document.getElementById('btn-reset-save').addEventListener('click', () => {
@@ -193,18 +201,28 @@ function openCreditsModal() {
           <br />
           <p><strong>Character Sprites &amp; Danmaku:</strong></p>
           <p>
-            <a class="credit-link" href="https://itch.io" target="_blank" rel="noopener noreferrer">code-farmer</a> &amp;
-            <a class="credit-link" href="https://itch.io" target="_blank" rel="noopener noreferrer">void-dancer</a> (itch.io)
+            <a class="credit-link" href="https://code-farmer.itch.io/touhou-pixe-characters" target="_blank" rel="noopener noreferrer">code-farmer</a> &amp;
+            <a class="credit-link" href="https://void-dancer.itch.io/danmaku-sprite" target="_blank" rel="noopener noreferrer">void-dancer</a> (itch.io)
           </p>
           <br />
           <p><strong>Starry Night Parallax Background:</strong></p>
           <p>
-            <a class="credit-link" href="https://itch.io" target="_blank" rel="noopener noreferrer">Shiroze</a> (itch.io)
+            <a class="credit-link" href="https://shiroze.itch.io/starry-night-parallax-background" target="_blank" rel="noopener noreferrer">Shiroze</a> (itch.io)
           </p>
           <br />
-          <p><strong>Retro Pixel Font &amp; Audio SFX:</strong></p>
+          <p><strong>Retro Pixel Font:</strong></p>
           <p>
-            <a class="credit-link" href="https://dafont.com" target="_blank" rel="noopener noreferrer">Retro Pixel Font</a> • Sronstudio &amp; MyInstants
+            <a class="credit-link" href="https://www.dafont.com/retro-pixel.font" target="_blank" rel="noopener noreferrer">Retro Pixel Font</a> • Sronstudio
+          </p>
+          <br />
+          <p><strong>BGM (Music):</strong></p>
+          <p>
+            The Gensokyo That Floats in Outer Space • ZUN (Team Shanghai Alice)
+          </p>
+          <br />
+          <p><strong>SFX (Sound Effects):</strong></p>
+          <p>
+            <a class="credit-link" href="https://myinstants.com" target="_blank" rel="noopener noreferrer">MyInstants.com</a>
           </p>
         </div>
         <div class="modal-footer">
@@ -213,10 +231,9 @@ function openCreditsModal() {
       </div>
     </div>
   `;
-
+  
   document.getElementById('btn-close-credits').addEventListener('click', () => {
     playSFX('click');
     modal.innerHTML = '';
   });
 }
-
