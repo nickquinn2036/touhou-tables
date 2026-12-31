@@ -135,9 +135,15 @@ function openOptionsModal() {
     if (updated.sfx) playSFX('click');
   });
 
-  // Save Custom Name as user types
+   // Save Custom Name as user types (keeps spaces between words!)
   document.getElementById('hero-name-input').addEventListener('input', (e) => {
-    updateSave({ customHeroName: e.target.value.trim() });
+    updateSave({ customHeroName: e.target.value });
+  });
+
+  document.getElementById('hero-name-input').addEventListener('change', (e) => {
+    const clean = e.target.value.trim();
+    e.target.value = clean;
+    updateSave({ customHeroName: clean });
   });
 
   // Handle PNG Upload & Resize
@@ -231,7 +237,7 @@ function openCreditsModal() {
       </div>
     </div>
   `;
-  
+
   document.getElementById('btn-close-credits').addEventListener('click', () => {
     playSFX('click');
     modal.innerHTML = '';

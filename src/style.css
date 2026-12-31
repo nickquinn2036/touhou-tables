@@ -62,7 +62,7 @@ img, .sprite-sheet {
 .bg-menu .layer-ground { animation: scrollRight 20s linear infinite; }
 
 /* 2. Neutral (RPS / Paused): Freezes cleanly */
-.bg-neutral .bg-layer { animation-play-state: paused !important; }
+.bg-neutral .bg-layer { animation-play-state: paused; }
 
 /* 3. Player Attacks: Fast right */
 .bg-attack-right .layer-stars  { animation: scrollRight 8s linear infinite; }
@@ -94,7 +94,10 @@ img, .sprite-sheet {
     transition: opacity 0.35s ease;
     z-index: 50;
 }
-#scene-fade.active { opacity: 1; }
+#scene-fade.active {
+  opacity: 1;
+  pointer-events: auto;
+}
 
 #content {
   position: relative;
@@ -572,6 +575,10 @@ img, .sprite-sheet {
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
+}
+
+.battle-screen.paused .sprite-sheet {
+  animation-play-state: paused;
 }
 
 .battle-hud {

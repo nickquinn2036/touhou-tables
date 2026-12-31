@@ -1,7 +1,6 @@
 import { ASSETS } from '../data.js';
 import {
   createTableQueue,
-  calculatePlayerDamage,
   calculateEnemyDamage,
 } from '../questions.js';
 import { markTableBeaten } from '../storage.js';
@@ -291,7 +290,7 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
         banner.textContent = `¡Correcto! ¡${hero.name} dispara!`;
         await fireDanmaku({ fromHero: true, dodged: false });
 
-        const dmg = calculatePlayerDamage(correctCount);
+        const dmg = Math.ceil(foeHP / (queue.length + 1));
         foeHP = Math.max(0, foeHP - dmg);
         updateHPBars();
 
