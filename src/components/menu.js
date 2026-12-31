@@ -48,7 +48,7 @@ document.getElementById('btn-credits').addEventListener('click', () => {
   playSFX('click');
   openCreditsModal();
 });
-
+}
 
 function openOptionsModal() {
   const modal = document.getElementById('modal-container');
