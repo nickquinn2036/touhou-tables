@@ -5,6 +5,7 @@ import { loadSave } from './storage.js';
 const bgm = new Audio(ASSETS.sounds.bgm);
 bgm.loop = true;
 bgm.volume = 0.55;
+bgm.preload = 'auto';
 
 let bgmPausedManually = false;
 
@@ -59,6 +60,9 @@ document.addEventListener('visibilitychange', () => {
 let audioUnlocked = false;
 
 export function unlockAudio() {
+  if (!bgmPausedManually) {
+    startBGM();
+  }
   if (!audioUnlocked) {
     audioUnlocked = true;
     Object.values(sfxBank).forEach((sound) => {
@@ -74,8 +78,5 @@ export function unlockAudio() {
           sound.muted = false;
         });
     });
-  }
-  if (!bgmPausedManually) {
-    startBGM();
   }
 }
