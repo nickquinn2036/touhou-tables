@@ -178,8 +178,13 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
     orb.style.left = fromHero ? '22%' : '74%';
     arena.appendChild(orb);
 
-    void orb.offsetWidth;
-    orb.style.left = fromHero ? '74%' : dodged ? '-10%' : '22%';
+        void orb.offsetWidth;
+    if (fromHero) {
+      orb.style.left = dodged ? '110%' : '74%';
+    } else {
+      orb.style.left = dodged ? '-10%' : '22%';
+    }
+
 
     await safeWait(680);
     orb.remove();
@@ -253,15 +258,39 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
 
     triggerTurnAlert(attacker);
 
-    if (attacker === 'hero') {
-      bg.className = 'bg-attack-right';
-      setFighterPose(heroSlot, hero, 'pose-hero-attack');
-      banner.textContent = `¡${hero.name} ataca! ${currentQ.prompt}`;
-    } else {
-      bg.className = 'bg-attack-left';
-      setFighterPose(foeSlot, foe, 'pose-foe-attack');
-      banner.textContent = `¡${foe.name} ataca! ${currentQ.prompt}`;
-    }
+      if (attacker === 'hero') {
+        const evadeChance = foeHP <= 320 ? 0.65 : 0.3;
+        const foeDodges = queue.length > 0 && Math.random() < evadeChance;
+
+        if (foeDodges) {
+          playSFX('dodge');
+          const foeWrap = document.getElementById('foe-wrap');
+          const dodgeClass = Math.random() < 0.5 ? 'dodge-up' : 'dodge-down';
+          foeWrap.classList.add(dodgeClass);
+          banner.textContent = `¡Correcto! Pero ¡${foe.name} esquiva el disparo!`;
+
+          await fireDanmaku({ fromHero: true, dodged: true });
+          foeWrap.classList.remove(dodgeClass);
+        } else {
+          banner.textContent = `¡Correcto! ¡${hero.name} dispara!`;
+          await fireDanmaku({ fromHero: true, dodged: false });
+
+          let dmg;
+          if (queue.length === 0) {
+            dmg = foeHP;
+            foeHP = 0;
+          } else {
+            const rawDmg = 210 + Math.floor(Math.random() * 51);
+            dmg = Math.min(rawDmg, Math.max(1, foeHP - 1));
+            foeHP = Math.max(1, foeHP - dmg);
+          }
+          updateHPBars();
+
+          foeSlot.classList.add('damage-flicker');
+          banner.textContent = `¡Impacto! -${dmg} HP a ${foe.name}`;
+          safeWait(500).then(() => foeSlot.classList.remove('damage-flicker'));
+        }
+      }
 
     controls.innerHTML = `<div class="options-row"></div>`;
     const row = controls.querySelector('.options-row');
