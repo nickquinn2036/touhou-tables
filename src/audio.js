@@ -51,3 +51,26 @@ document.addEventListener('visibilitychange', () => {
         startBGM()
     }
 })
+
+// Attempt to fix mobile compatibility
+
+let audioUnlocked = false;
+
+export function unlockAudio() {
+  if (!audioUnlocked) {
+    audioUnlocked = true;
+    Object.values(sfxBank).forEach((sound) => {
+      sound.muted = true;
+      sound.play()
+        .then(() => {
+          sound.pause();
+          sound.currentTime = 0;
+          sound.muted = false;
+        })
+        .catch(() => {
+          sound.muted = false;
+        });
+    });
+  }
+  startBGM();
+}

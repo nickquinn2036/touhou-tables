@@ -6,7 +6,8 @@ import {
     resizeImageFile,
 } from '../storage.js'
 import { getRoster } from '../data.js'
-import { playSFX, startBGM } from '../audio.js'
+import { playSFX, startBGM, unlockAudio } from '../audio.js';
+
 
 export function renderMenu(onStartNewGame) {
     const content = document.getElementById('content')
@@ -30,21 +31,24 @@ content.innerHTML = `
 // First tap anywhere unlocks audio on mobile browsers
     content.addEventListener('pointerdown', () => startBGM(), { once: true });
 
-    document.getElementById('btn-new-game').addEventListener('click', () => {
-        playSFX('click');
-        onStartNewGame();
-  });
+document.getElementById('btn-new-game').addEventListener('click', () => {
+  unlockAudio();
+  playSFX('click');
+  onStartNewGame();
+});
 
-    document.getElementById('btn-options').addEventListener('click', () => {
-        playSFX('click');
-        openOptionsModal();
-  });
+document.getElementById('btn-options').addEventListener('click', () => {
+  unlockAudio();
+  playSFX('click');
+  openOptionsModal();
+});
 
-    document.getElementById('btn-credits').addEventListener('click', () => {
-        playSFX('click');
-        openCreditsModal();
-  });
-}
+document.getElementById('btn-credits').addEventListener('click', () => {
+  unlockAudio();
+  playSFX('click');
+  openCreditsModal();
+});
+
 
 function openOptionsModal() {
   const modal = document.getElementById('modal-container');
