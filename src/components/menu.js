@@ -29,7 +29,6 @@ content.innerHTML = `
         <div id="modal-container"></div>`
 
 // First tap anywhere unlocks audio on mobile browsers
-    content.addEventListener('pointerdown', () => startBGM(), { once: true });
 
 document.getElementById('btn-new-game').addEventListener('click', () => {
   unlockAudio();
