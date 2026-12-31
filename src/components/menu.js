@@ -191,14 +191,21 @@ function openCreditsModal() {
           <p><strong>Touhou Project:</strong></p>
           <p>Team Shanghai Alice / ZUN</p>
           <br />
-          <p><strong>Character Sprites & Danmaku:</strong></p>
-          <p>Touhou Pixel Mini Pack (itch.io)</p>
+          <p><strong>Character Sprites &amp; Danmaku:</strong></p>
+          <p>
+            <a class="credit-link" href="https://itch.io" target="_blank" rel="noopener noreferrer">code-farmer</a> &amp;
+            <a class="credit-link" href="https://itch.io" target="_blank" rel="noopener noreferrer">void-dancer</a> (itch.io)
+          </p>
           <br />
           <p><strong>Starry Night Parallax Background:</strong></p>
-          <p>Shiroze (itch.io)</p>
+          <p>
+            <a class="credit-link" href="https://itch.io" target="_blank" rel="noopener noreferrer">Shiroze</a> (itch.io)
+          </p>
           <br />
-          <p><strong>Retro Pixel Font & Audio SFX:</strong></p>
-          <p>Community Creators (itch.io / OpenGameArt)</p>
+          <p><strong>Retro Pixel Font &amp; Audio SFX:</strong></p>
+          <p>
+            <a class="credit-link" href="https://dafont.com" target="_blank" rel="noopener noreferrer">Retro Pixel Font</a> • Sronstudio &amp; MyInstants
+          </p>
         </div>
         <div class="modal-footer">
           <button id="btn-close-credits" class="rpg-btn">RETURN</button>
@@ -212,3 +219,4 @@ function openCreditsModal() {
     modal.innerHTML = '';
   });
 }
+
