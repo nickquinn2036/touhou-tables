@@ -9,17 +9,17 @@ bgm.preload = 'auto';
 
 let bgmPausedManually = false;
 
-const sfxBank = {
-  shoot: new Audio(ASSETS.sounds.shoot),
-  dodge: new Audio(ASSETS.sounds.dodge),
-  click: new Audio(ASSETS.sounds.click),
-  pause: new Audio(ASSETS.sounds.pause),
-  bossDefeated: new Audio(ASSETS.sounds.bossDefeated),
-  playerDefeated: new Audio(ASSETS.sounds.playerDefeated),
+const sfxVolumes = {
+  shoot: 0.15,
+  dodge: 0.4,
+  click: 0.4,
+  pause: 0.4,
+  bossDefeated: 0.18,
+  playerDefeated: 0.3,
 };
 
-Object.values(sfxBank).forEach((sound) => {
-  sound.volume = 0.4;
+Object.entries(sfxBank).forEach(([name, sound]) => {
+  sound.volume = sfxVolumes[name] ?? 0.4;
 });
 
 export function playSFX(name) {
@@ -28,7 +28,7 @@ export function playSFX(name) {
 
   // Clone node so rapid clicks/shots don't cut off previous sounds
   const sound = sfxBank[name].cloneNode();
-  sound.volume = name === 'shoot' ? 0.15 : 0.4;
+  sound.volume = sfxVolumes[name] ?? 0.4;
   sound.play().catch(() => {});
 }
 
