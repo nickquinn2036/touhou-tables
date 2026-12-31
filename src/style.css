@@ -544,7 +544,7 @@ img, .sprite-sheet {
 .bio-card .sprite-sheet {
   width: 55px;
   height: 44px;
-  transform: scale(2.1);
+  transform: scale(2.1) translateX(4px);
 }
 
 .bio-card .custom-sprite-img {
