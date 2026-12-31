@@ -258,6 +258,39 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
 
     triggerTurnAlert(attacker);
 
+    if (attacker === 'hero') {
+      bg.className = 'bg-attack-right';
+      setFighterPose(heroSlot, hero, 'pose-hero-attack');
+      banner.textContent = `¡${hero.name} ataca! ${currentQ.prompt}`;
+    } else {
+      bg.className = 'bg-attack-left';
+      setFighterPose(foeSlot, foe, 'pose-foe-attack');
+      banner.textContent = `¡${foe.name} ataca! ${currentQ.prompt}`;
+    }
+
+    controls.innerHTML = `<div class="options-row"></div>`;
+    const row = controls.querySelector('.options-row');
+
+    currentQ.options.forEach((num) => {
+      const btn = document.createElement('button');
+      btn.className = 'rpg-btn choice-btn';
+      btn.textContent = String(num);
+      btn.addEventListener('click', () => {
+        if (isBusy || isPaused) return;
+        handleAnswer(num, currentQ, attacker);
+      });
+      row.appendChild(btn);
+    });
+  }
+
+  async function handleAnswer(picked, question, attacker) {
+    isBusy = true;
+    const isCorrect = picked === question.correct;
+
+    if (isCorrect) {
+      queue.shift();
+      correctCount += 1;
+
       if (attacker === 'hero') {
         const evadeChance = foeHP <= 320 ? 0.65 : 0.3;
         const foeDodges = queue.length > 0 && Math.random() < evadeChance;
@@ -290,49 +323,6 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
           banner.textContent = `¡Impacto! -${dmg} HP a ${foe.name}`;
           safeWait(500).then(() => foeSlot.classList.remove('damage-flicker'));
         }
-      }
-
-    controls.innerHTML = `<div class="options-row"></div>`;
-    const row = controls.querySelector('.options-row');
-
-    currentQ.options.forEach((num) => {
-      const btn = document.createElement('button');
-      btn.className = 'rpg-btn choice-btn';
-      btn.textContent = String(num);
-      btn.addEventListener('click', () => {
-        if (isBusy || isPaused) return;
-        handleAnswer(num, currentQ, attacker);
-      });
-      row.appendChild(btn);
-    });
-  }
-
-  async function handleAnswer(picked, question, attacker) {
-    isBusy = true;
-    const isCorrect = picked === question.correct;
-
-    if (isCorrect) {
-      queue.shift();
-      correctCount += 1;
-
-      if (attacker === 'hero') {
-        banner.textContent = `¡Correcto! ¡${hero.name} dispara!`;
-        await fireDanmaku({ fromHero: true, dodged: false });
-
-        let dmg;
-        if (queue.length === 0) {
-          dmg = foeHP;
-          foeHP = 0;
-        } else {
-          const rawDmg = 220 + Math.floor(Math.random() * 61);
-          dmg = Math.min(rawDmg, Math.max(1, foeHP - 1));
-          foeHP = Math.max(1, foeHP - dmg);
-        }
-        updateHPBars();
-
-        foeSlot.classList.add('damage-flicker');
-        banner.textContent = `¡Impacto! -${dmg} HP a ${foe.name}`;
-        safeWait(500).then(() => foeSlot.classList.remove('damage-flicker'));
       } else {
         playSFX('dodge');
         const heroWrap = document.getElementById('hero-wrap');
