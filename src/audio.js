@@ -9,6 +9,15 @@ bgm.preload = 'auto';
 
 let bgmPausedManually = false;
 
+const sfxBank = {
+  shoot: new Audio(ASSETS.sounds.shoot),
+  dodge: new Audio(ASSETS.sounds.dodge),
+  click: new Audio(ASSETS.sounds.click),
+  pause: new Audio(ASSETS.sounds.pause),
+  bossDefeated: new Audio(ASSETS.sounds.bossDefeated),
+  playerDefeated: new Audio(ASSETS.sounds.playerDefeated),
+};
+
 const sfxVolumes = {
   shoot: 0.15,
   dodge: 0.4,
