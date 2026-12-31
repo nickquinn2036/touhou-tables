@@ -53,9 +53,9 @@ export function createTableQueue(tableMode) {
 }
 
 export function calculatePlayerDamage(correctCount) {
-  return 180 + correctCount * 20;
+  return 45 + correctCount * 10;
 }
 
 export function calculateEnemyDamage(errorCount) {
-  return 125 + errorCount * 25;
+  return 30 + errorCount * 15;
 }
