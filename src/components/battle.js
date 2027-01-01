@@ -207,7 +207,7 @@ export function renderBattleScreen({ hero, foe, tableMode, onExitToMenu }) {
     bg.className = 'bg-neutral';
     setFighterPose(heroSlot, hero, 'pose-hero-idle');
     setFighterPose(foeSlot, foe, 'pose-foe-idle');
-    banner.textContent = `¡Elige Piedra, Papel o Tijera! (Faltan ${queue.length})`;
+    banner.textContent = `¡Elige Piedra, Papel o Tijera!\n\n(Faltan ${queue.length})`;
 
     const choices = [
       { id: 'piedra', label: '✊ Piedra' },

@@ -629,6 +629,8 @@ img, .sprite-sheet {
   font-size: clamp(0.9rem, 3vw, 1.25rem);
   color: var(--gold-main);
   width: min(620px, 95%);
+  white-space: pre-line;
+  text-wrap: balance;
 }
 
 .fighters-row {
@@ -640,7 +642,7 @@ img, .sprite-sheet {
 }
 
 .battle-scale {
-  transform: scale(2.8);
+  transform: scale(5.5);
 }
 
 .battle-controls {
@@ -671,7 +673,7 @@ img, .sprite-sheet {
     max-height: 24dvh;
   }
   .battle-scale {
-    transform: scale(3.5);
+    transform: scale(3.3);
   }
   .fighters-row {
     justify-content: space-between;
@@ -695,7 +697,7 @@ img, .sprite-sheet {
     font-size: 0.85rem;
   }
   .battle-scale {
-    transform: scale(1.15);
+    transform: scale(2.9);
   }
   .battle-controls {
     padding: 6px;
