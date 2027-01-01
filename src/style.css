@@ -640,7 +640,7 @@ img, .sprite-sheet {
 }
 
 .battle-scale {
-  transform: scale(2.1);
+  transform: scale(2.8);
 }
 
 .battle-controls {
@@ -671,7 +671,7 @@ img, .sprite-sheet {
     max-height: 24dvh;
   }
   .battle-scale {
-    transform: scale(1.35);
+    transform: scale(3.5);
   }
   .fighters-row {
     justify-content: space-between;
